@@ -75,7 +75,8 @@ fn agent_triages_and_opens_followups() {
 
     // A bad file (unknown category) stores nothing, not even the good item before it.
     let bad = home.join("bad.json");
-    std::fs::write(&bad, format!(r#"[{{"id": {}, "category": "reply_today"}}, {{"id": {}, "category": "spam"}}]"#, ids[0], ids[1])).unwrap();
+    std::fs::write(&bad, format!(r#"[{{"id": {}, "category": "reply_today"}}, {{"id": {}, "category": "spam"}}]"#, ids[0], ids[1]))
+        .unwrap();
     let (ok, _, err) = sieve(&home, &["triage", "--file", bad.to_str().unwrap()]);
     assert!(!ok && err.contains("unknown category spam"), "{err}");
     assert_eq!(sieve(&home, &["untriaged"]).1["messages"].as_array().unwrap().len(), 2);
@@ -108,8 +109,11 @@ fn agent_triages_and_opens_followups() {
     assert_eq!(out[0]["might_ask"], true);
     assert_eq!(out[0]["answered"], false);
     let f = home.join("followup.json");
-    std::fs::write(&f, format!(r#"[{{"id": {}, "expects_reply": true, "waiting_on": "dan@client.test", "what": "the signed contract"}}]"#, ids[2]))
-        .unwrap();
+    std::fs::write(
+        &f,
+        format!(r#"[{{"id": {}, "expects_reply": true, "waiting_on": "dan@client.test", "what": "the signed contract"}}]"#, ids[2]),
+    )
+    .unwrap();
     let (ok, v, err) = sieve(&home, &["followup", "--file", f.to_str().unwrap()]);
     assert!(ok, "{err}");
     assert_eq!(v["followups_opened"], 1);

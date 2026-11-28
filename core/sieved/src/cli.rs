@@ -350,19 +350,28 @@ fn main() -> Result<()> {
         }
         Cmd::Triage { file } => {
             let st = open_store(&dir)?;
-            let items: Vec<AgentTriage> = serde_json::from_str(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)
-                .context("the file must be a JSON array of {\"id\", \"category\", \"reason\"}")?;
+            let items: Vec<AgentTriage> =
+                serde_json::from_str(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)
+                    .context("the file must be a JSON array of {\"id\", \"category\", \"reason\"}")?;
             // Check every item before storing any, so a bad file changes nothing.
             let mut out = vec![];
             for it in &items {
-                let c = Category::parse(&it.category)
-                    .with_context(|| format!("message {}: unknown category {}: use reply_today, informative, newsletter or invoice", it.id, it.category))?;
+                let c = Category::parse(&it.category).with_context(|| {
+                    format!("message {}: unknown category {}: use reply_today, informative, newsletter or invoice", it.id, it.category)
+                })?;
                 match st.message(it.id)? {
                     Some(m) if !m.outgoing => {}
                     Some(_) => bail!("message {} is one you sent: only incoming mail is triaged", it.id),
                     None => bail!("no message {}", it.id),
                 }
-                out.push(Triage { message_id: it.id, category: c, reason: it.reason.clone(), model: "agent".into(), prompt: "agent".into(), ms: 0 });
+                out.push(Triage {
+                    message_id: it.id,
+                    category: c,
+                    reason: it.reason.clone(),
+                    model: "agent".into(),
+                    prompt: "agent".into(),
+                    ms: 0,
+                });
             }
             for t in &out {
                 st.set_triage(t)?;
@@ -386,8 +395,9 @@ fn main() -> Result<()> {
         }
         Cmd::Followup { file } => {
             let st = open_store(&dir)?;
-            let items: Vec<AgentFollowup> = serde_json::from_str(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)
-                .context("the file must be a JSON array of {\"id\", \"expects_reply\", \"waiting_on\", \"what\"}")?;
+            let items: Vec<AgentFollowup> =
+                serde_json::from_str(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)
+                    .context("the file must be a JSON array of {\"id\", \"expects_reply\", \"waiting_on\", \"what\"}")?;
             let mut msgs = vec![];
             for it in &items {
                 match st.message(it.id)? {
@@ -404,7 +414,11 @@ fn main() -> Result<()> {
                         message_id: m.id,
                         thread_id: m.thread_id.clone(),
                         subject: m.subject.clone(),
-                        waiting_on: if it.waiting_on.is_empty() { m.to.first().cloned().unwrap_or_default() } else { it.waiting_on.clone() },
+                        waiting_on: if it.waiting_on.is_empty() {
+                            m.to.first().cloned().unwrap_or_default()
+                        } else {
+                            it.waiting_on.clone()
+                        },
                         what: it.what.clone(),
                         sent: m.date,
                         due: followup::working_days_after(m.date, cfg.followup_days),

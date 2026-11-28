@@ -236,8 +236,14 @@ fn main() -> Result<()> {
             let password = match std::env::var("SIEVE_PASSWORD") {
                 Ok(p) => p,
                 Err(_) => {
+                    use std::io::IsTerminal;
                     let mut s = String::new();
-                    std::io::stdin().read_to_string(&mut s)?;
+                    if std::io::stdin().is_terminal() {
+                        eprint!("Password for {email} (an app password for Gmail, Outlook or iCloud), then Enter: ");
+                        std::io::stdin().read_line(&mut s)?;
+                    } else {
+                        std::io::stdin().read_to_string(&mut s)?;
+                    }
                     s.trim_end_matches(['\r', '\n']).to_string()
                 }
             };

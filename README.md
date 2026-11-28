@@ -270,12 +270,12 @@ the daemon starts the model. Add your account in Settings. For Gmail or Outlook,
 ### From an AI agent (Claude Code, Codex, Cursor)
 
 The [Sieve Inbox Triage skill](https://agensi.io/skills/sieve-inbox-triage) on Agensi lets an agent
-read your triaged inbox through the `sieve` command line. It can answer questions like these:
+sort and read your inbox through the `sieve` command line. It can answer questions like these:
 - "what needs a reply today?"
 - "who hasn't answered me?"
 - "find the thread about the contract"
 
-The skill only reads. Sending stays in the app, behind your confirmation.
+The skill never sends mail: sending stays in the app, behind your confirmation.
 
 The read commands print JSON:
 

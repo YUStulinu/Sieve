@@ -295,6 +295,23 @@ sieve followups --status waiting
 Sieve itself keeps your mail on this computer. What the agent reads goes to the model the agent
 runs on, so the skill tells the agent to say so and to open whole messages only when you ask.
 
+**Without a local model (agent mode).** No GPU, no model download, no app: the agent does the
+reading the model would do. You need only `sieve` from a release.
+
+```bash
+sieve add-account --name "Ana" --email ana@example.com --imap-host imap.example.com --smtp-host smtp.example.com
+                                                 # you type the password (an app password for Gmail/Outlook)
+sieve sync                                       # fetch new mail over IMAP; no model involved
+sieve untriaged --limit 20                       # messages to sort, with the triage instructions
+sieve triage --file triage.json                  # [{"id": 12, "category": "reply_today", "reason": "..."}]
+sieve outgoing                                   # sent mail not yet checked for follow-ups
+sieve followup --file followup.json              # [{"id": 30, "expects_reply": true, "waiting_on": "...", "what": "..."}]
+```
+
+`triage` and `followup` check every item first (the message exists, the category is one of the
+four) and store nothing if any item is wrong. In this mode the message text goes to the model the
+agent runs on, not to a model on your computer.
+
 **Running the evaluation:**
 
 ```bash

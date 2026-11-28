@@ -45,6 +45,15 @@ jobs:
           cp "target/${{ matrix.target }}/release/sieve${{ matrix.ext }}" "target/${{ matrix.target }}/release/sieved${{ matrix.ext }}" "$name/"
           cp README.md LICENSE "$name/"
           if [ "$RUNNER_OS" = "Windows" ]; then 7z a "$name.zip" "$name" >/dev/null; else tar czf "$name.tar.gz" "$name"; fi
+      - name: Check the archive (agent mode works without a model)
+        run: |
+          name="sieve-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          cd "$RUNNER_TEMP" && rm -rf check && mkdir check && cd check
+          if [ "$RUNNER_OS" = "Windows" ]; then 7z x "$GITHUB_WORKSPACE/$name.zip" >/dev/null; else tar xzf "$GITHUB_WORKSPACE/$name.tar.gz"; fi
+          export SIEVE_HOME="$RUNNER_TEMP/home"
+          for c in sync untriaged triage outgoing followup; do "./$name/sieve${{ matrix.ext }}" $c --help >/dev/null; done
+          if "./$name/sieve${{ matrix.ext }}" untriaged 2>err.txt; then exit 1; fi
+          grep -q "no mail synced yet" err.txt
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}

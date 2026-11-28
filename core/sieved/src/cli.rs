@@ -13,7 +13,7 @@ use serde_json::json;
 use sieve_core::config::{Config, data_dir};
 use sieve_core::drafts::{self, DraftOptions};
 use sieve_core::llm::{LlamaServer, Model};
-use sieve_core::model::Category;
+use sieve_core::model::{Category, FollowUp, Triage};
 use sieve_core::store::{Account, Store};
 use sieve_core::triage::{self, TriagePrompt};
 use sieve_core::{followup, imap_sync, style, summary};
@@ -86,6 +86,32 @@ enum Cmd {
     },
     /// How many messages are in each pile, and how many follow-ups are due (JSON).
     Status,
+    /// Syncs every account over IMAP, with no model: new mail is stored, answered follow-ups close.
+    /// For agents that do the reading themselves (untriaged, triage --file).
+    Sync,
+    /// Incoming messages not triaged yet, newest first (JSON): each with the text the triage model
+    /// would read, plus the triage instructions once.
+    Untriaged {
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Stores triage decisions made outside the model: a JSON file [{"id", "category", "reason"}].
+    Triage {
+        #[arg(long)]
+        file: PathBuf,
+    },
+    /// Sent messages not yet checked for follow-ups (JSON), each with the text the follow-up model
+    /// would read, plus the instructions once. Messages older than 30 days are marked checked.
+    Outgoing {
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Stores follow-up decisions made outside the model: a JSON file
+    /// [{"id", "expects_reply", "waiting_on", "what"}].
+    Followup {
+        #[arg(long)]
+        file: PathBuf,
+    },
     /// Triage of JSON-lines messages (evaluation).
     Classify {
         #[arg(long)]
@@ -175,6 +201,24 @@ struct Prediction {
 }
 
 #[derive(Deserialize)]
+struct AgentTriage {
+    id: i64,
+    category: String,
+    #[serde(default)]
+    reason: String,
+}
+
+#[derive(Deserialize)]
+struct AgentFollowup {
+    id: i64,
+    expects_reply: bool,
+    #[serde(default)]
+    waiting_on: String,
+    #[serde(default)]
+    what: String,
+}
+
+#[derive(Deserialize)]
 struct DraftCase {
     incoming: Record,
     reply: Record,
@@ -261,6 +305,112 @@ fn main() -> Result<()> {
             println!("{}", serde_json::to_string_pretty(&api::followups_view(&open_store(&dir)?, status.as_deref())?)?)
         }
         Cmd::Status => println!("{}", serde_json::to_string_pretty(&open_store(&dir)?.counts()?)?),
+        Cmd::Sync => {
+            let st = open_store(&dir)?;
+            let mut accounts = vec![];
+            for a in st.accounts()? {
+                let r = imap_sync::password(&a).and_then(|pw| imap_sync::sync(&st, &a, &pw, cfg.initial_messages));
+                accounts.push(match r {
+                    Ok(r) => json!({"account": a.email, "new_messages": r.new_messages}),
+                    Err(e) => json!({"account": a.email, "error": format!("{e:#}")}),
+                });
+            }
+            let closed = followup::close_answered(&st)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&json!({"accounts": accounts, "followups_closed": closed, "counts": st.counts()?}))?
+            );
+        }
+        Cmd::Untriaged { limit } => {
+            let st = open_store(&dir)?;
+            let accounts = st.accounts()?;
+            let p = TriagePrompt::default();
+            let rows: Vec<_> = st
+                .untriaged(limit)?
+                .iter()
+                .map(|m| {
+                    let reader = accounts.iter().find(|a| a.id == m.account_id).map(|a| a.email.as_str()).unwrap_or("");
+                    json!({"id": m.id, "from": m.from_addr, "subject": m.subject, "date": m.date, "text": triage::render(m, reader, &p)})
+                })
+                .collect();
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&json!({
+                    "instructions": triage::DEFAULT_SYSTEM,
+                    "categories": ["reply_today", "informative", "newsletter", "invoice"],
+                    "messages": rows,
+                }))?
+            );
+        }
+        Cmd::Triage { file } => {
+            let st = open_store(&dir)?;
+            let items: Vec<AgentTriage> = serde_json::from_str(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)
+                .context("the file must be a JSON array of {\"id\", \"category\", \"reason\"}")?;
+            // Check every item before storing any, so a bad file changes nothing.
+            let mut out = vec![];
+            for it in &items {
+                let c = Category::parse(&it.category)
+                    .with_context(|| format!("message {}: unknown category {}: use reply_today, informative, newsletter or invoice", it.id, it.category))?;
+                match st.message(it.id)? {
+                    Some(m) if !m.outgoing => {}
+                    Some(_) => bail!("message {} is one you sent: only incoming mail is triaged", it.id),
+                    None => bail!("no message {}", it.id),
+                }
+                out.push(Triage { message_id: it.id, category: c, reason: it.reason.clone(), model: "agent".into(), prompt: "agent".into(), ms: 0 });
+            }
+            for t in &out {
+                st.set_triage(t)?;
+            }
+            println!("{}", serde_json::to_string_pretty(&json!({"stored": out.len(), "counts": st.counts()?}))?);
+        }
+        Cmd::Outgoing { limit } => {
+            let st = open_store(&dir)?;
+            let mut rows = vec![];
+            for m in st.unchecked_outgoing(limit)? {
+                // Older than a month: too late to remind about (as the daemon does).
+                if m.date < sieve_core::store::now() - 30 * 86400 {
+                    st.mark_checked(m.id)?;
+                    continue;
+                }
+                rows.push(json!({"id": m.id, "to": m.to, "subject": m.subject, "date": m.date,
+                    "answered": st.answered_after(&m.thread_id, m.date)?,
+                    "might_ask": followup::might_ask(&m.body) || followup::might_ask(&m.subject), "text": followup::render(&m)}));
+            }
+            println!("{}", serde_json::to_string_pretty(&json!({"instructions": followup::SYSTEM, "messages": rows}))?);
+        }
+        Cmd::Followup { file } => {
+            let st = open_store(&dir)?;
+            let items: Vec<AgentFollowup> = serde_json::from_str(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)
+                .context("the file must be a JSON array of {\"id\", \"expects_reply\", \"waiting_on\", \"what\"}")?;
+            let mut msgs = vec![];
+            for it in &items {
+                match st.message(it.id)? {
+                    Some(m) if m.outgoing => msgs.push(m),
+                    Some(_) => bail!("message {} is not one you sent", it.id),
+                    None => bail!("no message {}", it.id),
+                }
+            }
+            let mut opened = 0;
+            for (it, m) in items.iter().zip(msgs) {
+                if it.expects_reply && !st.answered_after(&m.thread_id, m.date)? {
+                    st.add_followup(&FollowUp {
+                        id: 0,
+                        message_id: m.id,
+                        thread_id: m.thread_id.clone(),
+                        subject: m.subject.clone(),
+                        waiting_on: if it.waiting_on.is_empty() { m.to.first().cloned().unwrap_or_default() } else { it.waiting_on.clone() },
+                        what: it.what.clone(),
+                        sent: m.date,
+                        due: followup::working_days_after(m.date, cfg.followup_days),
+                        status: "waiting".into(),
+                    })?;
+                    opened += 1;
+                } else {
+                    st.mark_checked(m.id)?;
+                }
+            }
+            println!("{}", serde_json::to_string_pretty(&json!({"checked": items.len(), "followups_opened": opened}))?);
+        }
         Cmd::Classify { input, output, system, no_reason_first, no_hints, body_chars, name } => {
             let m = model(&cli.url, &cfg);
             let p = TriagePrompt {

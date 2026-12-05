@@ -1,6 +1,6 @@
 # Sieve
 
-> **Use it from your AI agent.** The [Sieve Inbox Triage](https://agensi.io/skills/sieve-inbox-triage) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you.
+> **Use it from your AI agent.** The [Sieve Inbox Triage](https://agensi.io/skills/sieve-inbox-triage) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv) and [Gumroad](https://iustinprodan.gumroad.com/l/nufpze).
 
 Inbox triage that runs on your computer. A background service syncs your mail over IMAP and sorts
 every message into one of four piles: **reply today**, **informative**, **newsletter**, **invoice**.

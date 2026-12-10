@@ -1,6 +1,6 @@
 # Sieve
 
-> **Use it from your AI agent.** The [Sieve Inbox Triage](https://agensi.io/skills/sieve-inbox-triage) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv) and [Gumroad](https://iustinprodan.gumroad.com/l/nufpze).
+> **Use it from your AI agent.** The [Sieve Email Inbox Triage for Gmail, Outlook & IMAP](https://agensi.io/skills/sieve-email-inbox-triage-for-gmail-outlook-imap) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv) and [Gumroad](https://iustinprodan.gumroad.com/l/nufpze).
 
 > **Try it free first.** [Sieve Lite](https://agensi.io/skills/free-email-inbox-triage-sort-emails-reply-today) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/sXS5E) and [Gumroad](https://iustinprodan.gumroad.com/l/sieve-lite).
 
@@ -273,7 +273,7 @@ the daemon starts the model. Add your account in Settings. For Gmail or Outlook,
 
 ### From an AI agent (Claude Code, Codex, Cursor)
 
-The [Sieve Inbox Triage skill](https://agensi.io/skills/sieve-inbox-triage) on Agensi lets an agent
+The [Sieve Inbox Triage skill](https://agensi.io/skills/sieve-email-inbox-triage-for-gmail-outlook-imap) on Agensi lets an agent
 sort and read your inbox through the `sieve` command line. It can answer questions like these:
 - "what needs a reply today?"
 - "who hasn't answered me?"

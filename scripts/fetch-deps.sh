@@ -43,7 +43,11 @@ case "$(uname -s)" in
     fi
     if [ ! -f "$root/third_party/llama/llama-server.exe" ]; then
       mkdir -p "$root/third_party/llama"
-      for z in $zips; do unzip -qo "$dl/$z" -d "$root/third_party/llama"; done
+      for z in $zips; do
+        # Git Bash on some Windows images has no unzip; Windows' own tar.exe (bsdtar) reads zip files.
+        if command -v unzip >/dev/null 2>&1; then unzip -qo "$dl/$z" -d "$root/third_party/llama"
+        else "$SYSTEMROOT/System32/tar.exe" -xf "$(cygpath -w "$dl/$z")" -C "$(cygpath -w "$root/third_party/llama")"; fi
+      done
     fi ;;
   Linux)
     fetch "$llama/llama-b11429-bin-ubuntu-x64.tar.gz" f6d25dde8f51133143d1453da4fd5f73b145127177612a283bf7995957af3392 llama-b11429-bin-ubuntu-x64.tar.gz

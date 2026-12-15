@@ -1,8 +1,8 @@
 # Sieve
 
-> **Use it from your AI agent.** The [Sieve Email Inbox Triage for Gmail, Outlook & IMAP](https://agensi.io/skills/sieve-email-inbox-triage-for-gmail-outlook-imap) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv) and [Gumroad](https://iustinprodan.gumroad.com/l/nufpze).
+> **Use it from your AI agent.** The [Sieve Email Inbox Triage for Gmail, Outlook & IMAP](https://agensi.io/skills/sieve-email-inbox-triage-for-gmail-outlook-imap) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv), [Gumroad](https://iustinprodan.gumroad.com/l/nufpze) and [AgentAlley](https://agentalley.io/item/?slug=sieve-inbox-triage-for-any-imap-mailbox).
 
-> **Try it free first.** [Sieve Lite](https://agensi.io/skills/free-email-inbox-triage-sort-emails-reply-today) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/sXS5E) and [Gumroad](https://iustinprodan.gumroad.com/l/sieve-lite).
+> **Try it free first.** [Sieve Lite](https://agensi.io/skills/free-email-inbox-triage-sort-emails-reply-today) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/sXS5E), [Gumroad](https://iustinprodan.gumroad.com/l/sieve-lite) and [AgentAlley](https://agentalley.io/item/?slug=sieve-lite-free-sort-the-emails-you-paste-in).
 
 Inbox triage that runs on your computer. A background service syncs your mail over IMAP and sorts
 every message into one of four piles: **reply today**, **informative**, **newsletter**, **invoice**.

@@ -1,6 +1,6 @@
 # Sieve
 
-> **Use it from your AI agent.** The [Sieve Email Inbox Triage for Gmail, Outlook & IMAP](https://agensi.io/skills/sieve-email-inbox-triage-for-gmail-outlook-imap) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv), [Gumroad](https://iustinprodan.gumroad.com/l/nufpze) and [AgentAlley](https://agentalley.io/item/?slug=sieve-inbox-triage-for-any-imap-mailbox).
+> **Use it from your AI agent.** The [Email Inbox Triage & Invoice Saver for Gmail and IMAP](https://agensi.io/skills/email-inbox-triage-invoice-saver-for-gmail-and-imap) skill on Agensi teaches Claude Code, Codex, Cursor and other agents to run it for you. Also on [Payhip](https://payhip.com/b/YF8Vv), [Gumroad](https://iustinprodan.gumroad.com/l/nufpze) and [AgentAlley](https://agentalley.io/item/?slug=sieve-inbox-triage-for-any-imap-mailbox).
 
 > **Try it free first.** [Sieve Lite](https://agensi.io/skills/free-email-inbox-triage-sort-emails-reply-today) is a free, instructions-only version: paste your input and your agent does the core job, nothing to install. Also on [Payhip](https://payhip.com/b/sXS5E), [Gumroad](https://iustinprodan.gumroad.com/l/sieve-lite) and [AgentAlley](https://agentalley.io/item/?slug=sieve-lite-free-sort-the-emails-you-paste-in).
 
@@ -242,7 +242,7 @@ Put the model's path in `%APPDATA%\Sieve\config.json`. The file is created on th
 ```
 
 Then start `target/release/sieve-app.exe`. It starts the daemon, `sieved`, if it is not running, and
-the daemon starts the model. Add your account in Settings. For Gmail or Outlook, use an app password.
+the daemon starts the model. Add your account in Settings. For Gmail, Yahoo or iCloud, use an app password. Outlook.com and most Microsoft 365 accounts do not work: Microsoft no longer accepts passwords over IMAP.
 
 **Trying it without your mail.** Run each command in its own terminal, in this order:
 
@@ -273,11 +273,14 @@ the daemon starts the model. Add your account in Settings. For Gmail or Outlook,
 
 ### From an AI agent (Claude Code, Codex, Cursor)
 
-The [Sieve Inbox Triage skill](https://agensi.io/skills/sieve-email-inbox-triage-for-gmail-outlook-imap) on Agensi lets an agent
+The [Sieve inbox triage skill](https://agensi.io/skills/email-inbox-triage-invoice-saver-for-gmail-and-imap) on Agensi lets an agent
 sort and read your inbox through the `sieve` command line. It can answer questions like these:
 - "what needs a reply today?"
 - "who hasn't answered me?"
 - "find the thread about the contract"
+- "save my invoices by month, with a spreadsheet"
+- "is this email a scam?" (sender checks, look-alike domains, a changed bank account)
+- "make me a one-page brief for this morning"
 
 The skill never sends mail: sending stays in the app, behind your confirmation.
 
@@ -304,7 +307,7 @@ reading the model would do. You need only `sieve` from a release.
 
 ```bash
 sieve add-account --name "Ana" --email ana@example.com --imap-host imap.example.com --smtp-host smtp.example.com
-                                                 # you type the password (an app password for Gmail/Outlook)
+                                                 # you type the password (an app password for Gmail, Yahoo or iCloud)
 sieve sync                                       # fetch new mail over IMAP; no model involved
 sieve untriaged --limit 20                       # messages to sort, with the triage instructions
 sieve triage --file triage.json                  # [{"id": 12, "category": "reply_today", "reason": "..."}]

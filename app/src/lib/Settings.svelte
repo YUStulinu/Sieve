@@ -69,7 +69,7 @@
   <form onsubmit={add}>
     <h3>Add an account</h3>
     <p class="faint small">
-      The password goes to Windows Credential Manager, never to a file. For Gmail and Outlook use an app password.
+      The password goes to Windows Credential Manager, never to a file. For Gmail, Yahoo and iCloud use an app password. Outlook.com no longer accepts passwords.
     </p>
     <div class="grid">
       <label>Name <input bind:value={form.name} required placeholder="Ana Popescu" /></label>

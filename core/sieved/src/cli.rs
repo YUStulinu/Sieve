@@ -239,7 +239,7 @@ fn main() -> Result<()> {
                     use std::io::IsTerminal;
                     let mut s = String::new();
                     if std::io::stdin().is_terminal() {
-                        eprint!("Password for {email} (an app password for Gmail, Outlook or iCloud), then Enter: ");
+                        eprint!("Password for {email} (an app password for Gmail, Yahoo or iCloud), then Enter: ");
                         std::io::stdin().read_line(&mut s)?;
                     } else {
                         std::io::stdin().read_to_string(&mut s)?;

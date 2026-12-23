@@ -339,3 +339,7 @@ The code is MIT ([LICENSE](LICENSE)). Its dependencies come under their own lice
 | GreenMail | Apache-2.0 |
 | The Qwen2.5 models | Qwen license; 3B: research license, not for commercial use |
 | The Enron corpus | Public record (FERC); used here from the Hugging Face copy corbt/enron-emails |
+
+---
+
+[Commit history](https://github.com/YUStulinu/Sieve/commits/main/) · [Contributors](https://github.com/YUStulinu/Sieve/graphs/contributors)
